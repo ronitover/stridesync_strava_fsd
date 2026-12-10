@@ -2,7 +2,7 @@
 // Usage: npm run demo:check
 import { chromium, type Page, type Locator } from 'playwright';
 import { execSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:5173';
 const SHOTS = 'docs/screenshots';
@@ -62,6 +62,7 @@ async function countFromLine(page: Page): Promise<number> {
 
 async function main(): Promise<void> {
   mkdirSync(SHOTS, { recursive: true });
+  rmSync(`${SHOTS}/failure.png`, { force: true });
   console.log('Re-seeding demo data…');
   seed();
 
