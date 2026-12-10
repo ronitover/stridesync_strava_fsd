@@ -1,0 +1,222 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import api from '../api/api';
+import { useAuth } from '../context/AuthContext';
+import { useGoals } from '../context/GoalContext';
+import type { Activity, GoalProgress, WeekStats } from '../types';
+import Card from '../components/ui/Card';
+import Pill from '../components/ui/Pill';
+import StatBlock from '../components/ui/StatBlock';
+import { buttonClass } from '../components/ui/Button';
+import GoalProgressRing from '../components/GoalProgressRing';
+import ActivityCard from '../components/ActivityCard';
+import EmptyState from '../components/EmptyState';
+import Avatar from '../components/Avatar';
+import SportIcon from '../components/SportIcon';
+import { SPORT_LABELS, formatDuration, formatKm, formatTarget, greeting } from '../utils/format';
+import { cn } from '../utils/cn';
+
+function goalTip(g: GoalProgress): string {
+  if (g.doneKm >= g.targetKm) return 'Goal smashed. Anything extra this week is a bonus.';
+  if (g.daysLeft === 1) return `${formatKm(g.remainingKm)} km today hits your goal.`;
+  return `About ${formatKm(g.remainingKm / g.daysLeft)} km a day for the next ${g.daysLeft} days hits your goal.`;
+}
+
+export default function DashboardPage() {
+  const { user } = useAuth();
+  const { progress, primaryGoal } = useGoals();
+  const [recent, setRecent] = useState<Activity[] | null>(null);
+  const [stats, setStats] = useState<WeekStats | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.title = 'Dashboard · StrideSync';
+  }, []);
+
+  // Reload when progress changes, so the cards reflect a just-logged or deleted activity.
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([api.get<{ items: Activity[] }>('/activities/me', { params: { limit: 3 } }), api.get<WeekStats>('/stats/week')])
+      .then(([a, s]) => {
+        if (cancelled) return;
+        setRecent(a.data.items);
+        setStats(s.data);
+      })
+      .catch(() => {
+        if (!cancelled) setRecent([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [progress]);
+
+  const activeGoals = useMemo(() => progress?.goals.filter((g) => g.active) ?? [], [progress]);
+  const goal = activeGoals.find((g) => g.goalId === selectedId) ?? primaryGoal ?? activeGoals[0] ?? null;
+  const tip = useMemo(() => (goal ? goalTip(goal) : ''), [goal]);
+
+  const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-3">
+      <div className="space-y-6 lg:col-span-2">
+        <div>
+          <p className="text-sm font-medium text-muted">{today}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-ink md:text-3xl">
+            {greeting()}, {user?.name.split(' ')[0]}
+          </h1>
+        </div>
+
+        <Card className="p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">This week's goal</h2>
+            {activeGoals.length > 1 && (
+              <div role="tablist" aria-label="Goals" className="flex gap-1 rounded-lg bg-surface p-1">
+                {activeGoals.map((g) => (
+                  <button
+                    key={g.goalId}
+                    role="tab"
+                    type="button"
+                    aria-selected={goal?.goalId === g.goalId}
+                    onClick={() => setSelectedId(g.goalId)}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
+                      goal?.goalId === g.goalId ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'
+                    )}
+                  >
+                    <SportIcon type={g.type} className="h-4 w-4" />
+                    {SPORT_LABELS[g.type]}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {!progress ? (
+            <div className="mt-6 flex items-center gap-8">
+              <div className="h-[180px] w-[180px] animate-pulse rounded-full bg-line/70" />
+              <div className="flex-1 space-y-3">
+                <div className="h-5 w-1/2 animate-pulse rounded bg-line/70" />
+                <div className="h-4 w-3/4 animate-pulse rounded bg-line/70" />
+              </div>
+            </div>
+          ) : goal ? (
+            <div className="mt-5 flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
+              <GoalProgressRing percent={goal.percent}>
+                <span className="text-3xl font-extrabold tabular-nums text-ink">{formatKm(goal.doneKm)}</span>
+                <span className="text-sm font-medium tabular-nums text-muted">/ {formatTarget(goal.targetKm)} km</span>
+                <span className={cn('mt-1 text-xs font-bold tabular-nums', goal.percent >= 100 ? 'text-success' : 'text-brand')}>
+                  {goal.percent}%
+                </span>
+              </GoalProgressRing>
+              <div className="w-full flex-1 space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-xl font-bold text-ink">
+                    {goal.type === 'any' ? 'Any sport' : SPORT_LABELS[goal.type]} {formatTarget(goal.targetKm)} km / week
+                  </h3>
+                  {goal.percent >= 100 ? (
+                    <Pill tone="success">Completed ✓</Pill>
+                  ) : goal.onTrack ? (
+                    <Pill tone="success">On track</Pill>
+                  ) : (
+                    <Pill tone="warning">Behind pace</Pill>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <StatBlock value={formatKm(goal.remainingKm)} unit="km" label="To go" />
+                  <StatBlock value={goal.daysLeft} unit={goal.daysLeft === 1 ? 'day' : 'days'} label="Left this week" />
+                </div>
+                <p className="rounded-lg bg-brand-light px-3 py-2 text-sm text-ink-2">{tip}</p>
+              </div>
+            </div>
+          ) : (
+            <EmptyState
+              title="No weekly goal yet"
+              description="Set a weekly distance goal and every activity you log will count toward it."
+              action={
+                <Link to="/goals" className={buttonClass('primary')}>
+                  Set a weekly goal
+                </Link>
+              }
+            />
+          )}
+        </Card>
+
+        <Card className="p-5 sm:p-6">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">This week</h2>
+          <div className="mt-4 grid grid-cols-3 gap-4">
+            {stats ? (
+              <>
+                <StatBlock value={formatKm(stats.thisWeek.km)} unit="km" label="Distance" />
+                <StatBlock value={formatDuration(stats.thisWeek.minutes)} label="Time" />
+                <StatBlock value={stats.thisWeek.count} label="Activities" />
+              </>
+            ) : (
+              [0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded bg-line/70" />)
+            )}
+          </div>
+        </Card>
+
+        <section>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-ink">Recent activities</h2>
+            <Link to="/feed" className="text-sm font-semibold text-brand hover:text-brand-dark">
+              View all in feed →
+            </Link>
+          </div>
+          {recent === null ? (
+            <div className="space-y-4">
+              {[0, 1].map((i) => (
+                <div key={i} className="h-48 animate-pulse rounded-card bg-line/60" />
+              ))}
+            </div>
+          ) : recent.length === 0 ? (
+            <Card>
+              <EmptyState
+                title="No activities yet"
+                description="Log your first run, ride or walk to start filling your week."
+                action={
+                  <Link to="/log" className={buttonClass('primary')}>
+                    Log your first activity
+                  </Link>
+                }
+              />
+            </Card>
+          ) : (
+            <div className="space-y-4">
+              {recent.map((a) => (
+                <ActivityCard key={a.id} activity={a} />
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      <aside className="space-y-6 lg:pt-[68px]">
+        {user && (
+          <Card className="p-5">
+            <div className="flex items-center gap-3">
+              <Avatar name={user.name} color={user.avatarColor} size="lg" />
+              <div className="min-w-0">
+                <p className="truncate font-bold text-ink">{user.name}</p>
+                <p className="truncate text-sm text-muted">{user.email}</p>
+              </div>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4">
+              <StatBlock value={stats?.totalActivities ?? '–'} label="Activities" />
+              <StatBlock value={user.following.length} label="Following" />
+            </div>
+          </Card>
+        )}
+        <Card className="overflow-hidden">
+          <div className="bg-gradient-to-br from-brand to-brand-dark p-5 text-white">
+            <h2 className="font-bold">Out for a session?</h2>
+            <p className="mt-1 text-sm text-white/85">Log it and watch your weekly goal move instantly.</p>
+            <Link to="/log" className="mt-4 inline-flex h-9 items-center rounded-lg bg-white px-4 text-sm font-semibold text-brand hover:bg-brand-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              + Log activity
+            </Link>
+          </div>
+        </Card>
+      </aside>
+    </div>
+  );
+}

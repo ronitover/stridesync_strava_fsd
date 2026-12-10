@@ -1,17 +1,22 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App';
+import { ToastProvider } from './context/ToastContext';
+import { AuthProvider } from './context/AuthContext';
+import { GoalProvider } from './context/GoalContext';
 import './index.css';
-
-function App() {
-  return (
-    <main className="grid min-h-screen place-items-center">
-      <h1 className="text-3xl font-bold text-brand">StrideSync</h1>
-    </main>
-  );
-}
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
-    <App />
+    <BrowserRouter>
+      <ToastProvider>
+        <AuthProvider>
+          <GoalProvider>
+            <App />
+          </GoalProvider>
+        </AuthProvider>
+      </ToastProvider>
+    </BrowserRouter>
   </React.StrictMode>
 );
