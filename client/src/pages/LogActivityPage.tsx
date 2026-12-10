@@ -319,7 +319,7 @@ export default function LogActivityPage() {
           </div>
         </Card>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:sticky lg:top-[124px] lg:grid-cols-1">
+        <div className="grid gap-4 sm:grid-cols-2 lg:sticky lg:top-[83px] lg:grid-cols-1">
           <Card className="p-5" aria-live="polite">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Live {pace?.label.toLowerCase() ?? (type === 'ride' ? 'speed' : 'pace')}</p>
             <p className="mt-2 text-3xl font-extrabold tabular-nums text-ink">

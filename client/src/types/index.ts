@@ -84,7 +84,14 @@ export interface WeekTotals {
   count: number;
 }
 
+export interface WeekDay {
+  date: string;
+  km: number;
+  count: number;
+}
+
 export interface WeekStats {
+  days: WeekDay[];
   thisWeek: WeekTotals;
   lastWeek: WeekTotals;
   totalActivities: number;

@@ -14,8 +14,21 @@ import EmptyState from '../components/EmptyState';
 import Avatar from '../components/Avatar';
 import CountUp from '../components/CountUp';
 import SportIcon from '../components/SportIcon';
-import { SPORT_LABELS, formatDuration, formatKm, formatTarget, greeting } from '../utils/format';
+import { SPORT_LABELS, formatDuration, formatKm, formatTarget } from '../utils/format';
 import { cn } from '../utils/cn';
+
+// "8–14 Dec", or "29 Dec – 4 Jan" across months.
+function formatWeekRange(weekStartIso: string): string {
+  const start = new Date(weekStartIso);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 6);
+  const month = (d: Date) => d.toLocaleDateString('en-IN', { month: 'short' });
+  return month(start) === month(end)
+    ? `${start.getDate()}–${end.getDate()} ${month(end)}`
+    : `${start.getDate()} ${month(start)} – ${end.getDate()} ${month(end)}`;
+}
+
+const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 function goalTip(g: GoalProgress): string {
   if (g.doneKm >= g.targetKm) return 'Goal smashed. Anything extra this week is a bonus.';
@@ -55,16 +68,25 @@ export default function DashboardPage() {
   const goal = activeGoals.find((g) => g.goalId === selectedId) ?? primaryGoal ?? activeGoals[0] ?? null;
   const tip = useMemo(() => (goal ? goalTip(goal) : ''), [goal]);
 
-  const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  const weekLabel = progress ? formatWeekRange(progress.weekStart) : '';
+  const todayIndex = (new Date().getDay() + 6) % 7;
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
-        <div>
-          <p className="text-sm font-medium text-muted">{today}</p>
-          <h1 className="text-2xl font-bold tracking-tight text-ink md:text-3xl">
-            {greeting()}, {user?.name.split(' ')[0]}
+        <div className="flex min-h-7 items-center justify-between gap-3">
+          <h1 className="text-sm font-medium text-muted">
+            <span className="font-semibold text-ink">This week</span>
+            {weekLabel && <span> · {weekLabel}</span>}
           </h1>
+          {goal &&
+            (goal.percent >= 100 ? (
+              <Pill tone="success">Completed ✓</Pill>
+            ) : goal.onTrack ? (
+              <Pill tone="success">On track</Pill>
+            ) : (
+              <Pill tone="warning">Behind pace</Pill>
+            ))}
         </div>
 
         <Card className="p-5 sm:p-6">
@@ -112,18 +134,9 @@ export default function DashboardPage() {
                 </span>
               </GoalProgressRing>
               <div className="w-full flex-1 space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-xl font-bold text-ink">
-                    {goal.type === 'any' ? 'Any sport' : SPORT_LABELS[goal.type]} {formatTarget(goal.targetKm)} km / week
-                  </h3>
-                  {goal.percent >= 100 ? (
-                    <Pill tone="success">Completed ✓</Pill>
-                  ) : goal.onTrack ? (
-                    <Pill tone="success">On track</Pill>
-                  ) : (
-                    <Pill tone="warning">Behind pace</Pill>
-                  )}
-                </div>
+                <h3 className="text-xl font-extrabold tracking-tight text-ink">
+                  {goal.type === 'any' ? 'Any sport' : SPORT_LABELS[goal.type]} {formatTarget(goal.targetKm)} km / week
+                </h3>
                 <div className="grid grid-cols-2 gap-4">
                   <StatBlock value={<CountUp value={goal.remainingKm} format={formatKm} />} unit="km" label="To go" />
                   <StatBlock value={goal.daysLeft} unit={goal.daysLeft === 1 ? 'day' : 'days'} label="Left this week" />
@@ -196,7 +209,7 @@ export default function DashboardPage() {
         </section>
       </div>
 
-      <aside className="space-y-6 lg:pt-[68px]">
+      <aside className="space-y-6 lg:pt-[52px]">
         {user && (
           <Card className="p-5">
             <div className="flex items-center gap-3">
@@ -212,13 +225,37 @@ export default function DashboardPage() {
             </div>
           </Card>
         )}
-        <Card className="overflow-hidden">
-          <div className="bg-gradient-to-br from-brand to-brand-dark p-5 text-white">
-            <h2 className="font-bold">Out for a session?</h2>
-            <p className="mt-1 text-sm text-white/85">Log it and watch your weekly goal move instantly.</p>
-            <Link to="/log" className="mt-4 inline-flex h-9 items-center rounded-lg bg-white px-4 text-sm font-semibold text-brand hover:bg-brand-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-              + Log activity
-            </Link>
+        <Card className="p-5">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Your week</h2>
+          <ol className="mt-4 grid grid-cols-7 gap-1" aria-label="Days with activity this week">
+            {DAY_LETTERS.map((letter, i) => {
+              const day = stats?.days[i];
+              const active = (day?.count ?? 0) > 0;
+              const label = day ? new Date(day.date).toLocaleDateString('en-IN', { weekday: 'long' }) : letter;
+              return (
+                <li key={i} className="flex flex-col items-center gap-1.5">
+                  <span
+                    className={cn(
+                      'h-3.5 w-3.5 rounded-full transition-colors',
+                      active ? 'bg-brand' : 'bg-line',
+                      i === todayIndex && 'ring-2 ring-ink/70 ring-offset-2'
+                    )}
+                    title={day ? `${label}: ${formatKm(day.km)} km` : undefined}
+                  />
+                  <span className={cn('text-[11px] font-medium', i === todayIndex ? 'text-ink' : 'text-muted')}>
+                    {letter}
+                    <span className="sr-only">
+                      {' '}
+                      {label}, {active ? `${day?.count} ${day?.count === 1 ? 'activity' : 'activities'}` : 'rest day'}
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4">
+            <StatBlock value={stats ? <CountUp value={stats.thisWeek.count} /> : '–'} label="Activities" />
+            <StatBlock value={stats ? <CountUp value={stats.thisWeek.km} format={formatKm} /> : '–'} unit="km" label="Distance" />
           </div>
         </Card>
       </aside>

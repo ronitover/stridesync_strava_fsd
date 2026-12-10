@@ -122,7 +122,7 @@ async function main(): Promise<void> {
     });
 
     await step('3. Log 8 km / 44 min run: pace 5:30, preview 20.0 / 20 km (100%)', async () => {
-      await page.getByRole('link', { name: '+ Log activity' }).first().click();
+      await page.getByRole('link', { name: 'Log activity', exact: true }).click();
       await page.waitForURL('**/log');
       await page.getByRole('button', { name: 'Run', exact: true }).click();
       await page.getByLabel('Distance (km)').fill('8');
@@ -141,8 +141,9 @@ async function main(): Promise<void> {
       await visible(page.getByText('Weekly goal completed!'), 'toast "Weekly goal completed!"');
       await visible(page.getByText('🏅 New personal best: longest run'), 'personal best toast');
       await visible(miniBar(page).filter({ hasText: '20.0 / 20 km' }), 'mini bar 20.0 / 20 km');
-      await visible(miniBar(page).filter({ hasText: 'Weekly goal completed ✓' }), 'mini bar completed text');
-      if ((await miniBar(page).first().locator('div.bg-success').count()) === 0) throw new Error('mini bar progress line is not green');
+      await visible(page.locator('a[href="/goals"][aria-label*="goal completed"]'), 'navbar goal chip in completed state');
+      await visible(miniBar(page).locator('[data-goal-tick]'), 'green tick on the goal chip');
+      if ((await page.locator('header [data-goal-line].bg-success').count()) === 0) throw new Error('navbar progress line is not green');
       const newRun = card(page, 'Priya Sharma', '8.0').first();
       const photo = newRun.locator('figure img');
       await visible(photo, 'uploaded photo on the new run');

@@ -1,7 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Navbar from './Navbar';
-import GoalMiniBar from './GoalMiniBar';
 import Confetti from './Confetti';
 import { useGoals } from '../context/GoalContext';
 
@@ -23,7 +22,6 @@ export default function ProtectedRoute() {
   return (
     <div className="min-h-screen">
       <Navbar />
-      <GoalMiniBar />
       <main className="mx-auto max-w-[1100px] px-4 py-6 md:py-8">
         <div key={location.pathname} className="motion-safe:animate-[fade-in_150ms_ease-out]">
           <Outlet />
