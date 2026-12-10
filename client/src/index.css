@@ -1,5 +1,55 @@
 @import "tailwindcss";
 
+/* Maison Neue (licensed, not committed: see README) for headlines and body; Inter for stats. */
+@font-face {
+  font-family: "Maison Neue";
+  src: url("/fonts/MaisonNeueBook.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Maison Neue";
+  src: url("/fonts/MaisonNeueMedium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Maison Neue";
+  src: url("/fonts/MaisonNeueDemi.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Maison Neue";
+  src: url("/fonts/MaisonNeueBold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Maison Neue";
+  src: url("/fonts/MaisonNeueExtraBold.otf") format("opentype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Maison Neue";
+  src: url("/fonts/MaisonNeueBlack.otf") format("opentype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+
 @theme {
   --color-brand: #FC4C02;
   --color-brand-dark: #E34402;
@@ -12,7 +62,8 @@
   --color-success: #1E9E5A;
   --color-warning: #E8A317;
   --color-gold: #F2B705;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Maison Neue", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-stats: "Inter", ui-sans-serif, system-ui, sans-serif;
   --radius-card: 0.75rem;
   --shadow-card: 0 1px 3px rgb(0 0 0 / 0.08);
 }
@@ -58,4 +109,9 @@
   :focus-visible {
     outline-color: var(--color-brand);
   }
+}
+
+/* Numbers (pace, distance, time, counts) use Inter for its readable tabular figures. */
+.tabular-nums {
+  font-family: var(--font-stats);
 }

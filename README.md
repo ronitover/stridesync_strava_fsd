@@ -36,6 +36,11 @@ With `npm run dev` running, `npm run demo:check` re-seeds the database, drives t
 
 No third-party photos are bundled. All visuals are drawn in code: the WebGL login hero, route thumbnails, empty-state illustrations and the logo. The login hero has an optional photo slot (`HERO_PHOTO` in `client/src/components/LoginHero.tsx`). If you add a free-licence image (Unsplash or Pexels) to `client/public/images/`, credit the photographer, source link and licence here.
 
+## Typography
+
+- **Maison Neue** (Milieu Grotesque, commercial licence) for headlines and body text. The font files live in `client/public/fonts/` and are **gitignored**, because a commercial font must not be redistributed in a public repo. Add your own licensed copies there (`MaisonNeueBook/Medium/Demi/Bold/ExtraBold/Black.otf`).
+- **Inter** (Google Fonts, SIL Open Font Licence) for stats and numbers (pace, distance, time, counts), and as the fallback whenever Maison Neue isn't present.
+
 ## Notes
 
 - The API runs on port **5050**, not 5000, because macOS's AirPlay Receiver occupies port 5000.

@@ -7,3 +7,7 @@ dist/
 *.tsbuildinfo
 server/uploads/*
 !server/uploads/.gitkeep
+# Licensed commercial font files: keep local, never redistribute
+client/public/fonts/*.otf
+client/public/fonts/*.woff
+client/public/fonts/*.woff2
