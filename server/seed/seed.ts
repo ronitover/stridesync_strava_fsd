@@ -9,9 +9,8 @@ import { recomputeHighlights } from '../src/utils/highlight.js';
 import { computeProgress } from '../src/utils/progress.js';
 import { SPORTS, type SportType } from '../src/types/index.js';
 import { generateRoute } from '../src/utils/route.js';
-import { UPLOADS_DIR } from '../src/utils/uploads.js';
+import { UPLOADS_DIR, SEED_PHOTO_PREFIX } from '../src/utils/uploads.js';
 import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const AVATAR_COLORS = ['#FC4C02', '#2563EB', '#15803D', '#9333EA', '#BE185D'];
@@ -40,6 +39,7 @@ async function main(): Promise<void> {
     await mongoose.disconnect();
     process.exit(1);
   }
+  console.log(`Seeding "${dbName}" on ${mongoose.connection.host}`);
 
   const now = new Date();
   const { start: weekStart } = getWeekBounds(now);
@@ -155,17 +155,10 @@ async function main(): Promise<void> {
     ...priyaActivities.map((a) => ({ ...a, userId: priya._id })),
     ...others.flatMap(([userId, list]) => list.map((a) => ({ ...a, userId }))),
   ];
-  const photoDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'photos');
+  // Seed photos are served by the API straight from server/seed/photos, so seeding a remote
+  // database from this machine still gives the deployed API working photo URLs.
   await Activity.insertMany(
-    docs.map(({ photo, ...d }, i) => {
-      let photoUrl: string | null = null;
-      if (photo) {
-        const name = `seed-${i}-${photo}`;
-        fs.copyFileSync(path.join(photoDir, photo), path.join(UPLOADS_DIR, name));
-        photoUrl = `/uploads/${name}`;
-      }
-      return { ...d, photoUrl, route: generateRoute(i + 1, d.type) };
-    })
+    docs.map(({ photo, ...d }, i) => ({ ...d, photoUrl: photo ? `${SEED_PHOTO_PREFIX}${photo}` : null, route: generateRoute(i + 1, d.type) }))
   );
 
   // Kudos: each user Priya follows gives kudos to her two most recent activities.

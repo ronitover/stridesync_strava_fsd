@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import api, { getErrorMessage } from '../api/api';
+import api, { assetUrl, getErrorMessage } from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { useGoals } from '../context/GoalContext';
 import { useToast } from '../context/ToastContext';
@@ -124,7 +124,7 @@ export default function ActivityCard({ activity: a, index = 0, onDeleted }: Acti
         <div className={cn('mt-3 grid gap-3', a.photoUrl && a.route && a.route.length > 1 && 'md:grid-cols-2')}>
           {a.photoUrl && (
             <PhotoWithStats
-              src={a.photoUrl}
+              src={assetUrl(a.photoUrl)}
               alt={`Photo from ${a.title}`}
               stats={`${formatKm(a.distanceKm)} km · ${pace.value} ${pace.unit} · ${formatDuration(a.durationMin)}`}
             />
