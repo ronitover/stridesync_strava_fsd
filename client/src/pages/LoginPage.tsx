@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getErrorField, getErrorMessage } from '../api/api';
 import Logo from '../components/Logo';
+import LoginHero from '../components/LoginHero';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import { cn } from '../utils/cn';
@@ -87,11 +88,11 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-brand to-brand-dark p-12 text-white lg:flex">
+      <LoginHero routeBaseline={0.2} className="hidden flex-col justify-between p-12 lg:flex">
         <Logo light />
         <div className="max-w-md">
           <h1 className="text-4xl font-extrabold leading-tight tracking-tight">Every kilometre counts toward your goal.</h1>
-          <ul className="mt-8 space-y-4 text-white/90">
+          <ul className="mt-8 space-y-4 text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]">
             {[
               ['Live goal tracking', 'See your weekly progress on every screen, and preview it before you save.'],
               ['A feed worth reading', 'Filter out short commutes and surface the efforts that matter.'],
@@ -107,18 +108,15 @@ export default function LoginPage() {
             ))}
           </ul>
         </div>
-        <p className="text-sm text-white/70">Built for athletes who set goals and keep them.</p>
-        <svg className="pointer-events-none absolute -right-24 -bottom-24 h-96 w-96 text-white/10" viewBox="0 0 200 200" aria-hidden="true">
-          <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" strokeWidth="24" />
-        </svg>
-      </aside>
+        <p className="text-sm text-white/85">Built for athletes who set goals and keep them.</p>
+      </LoginHero>
 
-      <main className="flex items-center justify-center px-4 py-10 sm:px-8">
-        <div className="w-full max-w-md">
-          <div className="mb-8 lg:hidden">
-            <Logo />
-            <p className="mt-3 text-sm text-muted">Every kilometre counts toward your goal.</p>
-          </div>
+      <main className="flex flex-col items-center lg:justify-center lg:px-8 lg:py-10">
+        <LoginHero routeBaseline={0.8} className="flex h-[180px] w-full flex-col justify-end p-5 lg:hidden">
+          <Logo light />
+          <p className="mt-2 text-lg font-bold leading-snug">Every kilometre counts toward your goal.</p>
+        </LoginHero>
+        <div className="w-full max-w-md px-4 py-8 sm:px-8 lg:px-0 lg:py-0">
 
           <div className="rounded-card border border-line bg-white p-6 shadow-card sm:p-8">
             <div role="tablist" aria-label="Account" className="mb-6 grid grid-cols-2 rounded-lg bg-surface p-1">

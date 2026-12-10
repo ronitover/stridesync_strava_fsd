@@ -32,7 +32,7 @@ function buildDate(dateStr: string): Date {
 
 export default function LogActivityPage() {
   const navigate = useNavigate();
-  const { progress, primaryGoal, refreshProgress } = useGoals();
+  const { progress, primaryGoal, refreshProgress, celebrate } = useGoals();
   const { showToast } = useToast();
 
   const todayStr = toDateInput(new Date());
@@ -155,6 +155,12 @@ export default function LogActivityPage() {
               ? `🏅 New personal best: fastest ${sport} pace`
               : `🏅 First ${sport} logged!`;
         showToast(text, 'info');
+      }
+      // Celebrate a goal that this save pushed over 100%.
+      const before = preview?.goal;
+      const after = before && goalProgress.goals.find((g) => g.goalId === before.goalId);
+      if (before && after && before.doneKm < before.targetKm && after.doneKm >= after.targetKm) {
+        celebrate(after.goalId, goalProgress.weekStart);
       }
       await refreshProgress(goalProgress);
       navigate('/');

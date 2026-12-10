@@ -107,6 +107,7 @@ export default function GoalsPage() {
       ) : goals.length === 0 && !creating ? (
         <Card>
           <EmptyState
+            illustration="trophy"
             title="No goals yet"
             description="Pick a sport and a weekly distance. Every activity you log will move the needle."
             action={<Button onClick={() => setCreating(true)}>Create your first goal</Button>}

@@ -32,6 +32,10 @@ Or click **Use demo account** on the login page. Priya starts at **12.0 / 20 km*
 
 With `npm run dev` running, `npm run demo:check` re-seeds the database, drives the full demo in headless Chromium (Playwright), asserts the key numbers at each step, fails on any browser console error, saves 1280×800 screenshots to `docs/screenshots/`, and re-seeds again at the end. First run only: `npx playwright install chromium`.
 
+## Image credits
+
+No third-party photos are bundled. All visuals are drawn in code: the WebGL login hero, route thumbnails, empty-state illustrations and the logo. The login hero has an optional photo slot (`HERO_PHOTO` in `client/src/components/LoginHero.tsx`). If you add a free-licence image (Unsplash or Pexels) to `client/public/images/`, credit the photographer, source link and licence here.
+
 ## Notes
 
 - The API runs on port **5050**, not 5000, because macOS's AirPlay Receiver occupies port 5000.

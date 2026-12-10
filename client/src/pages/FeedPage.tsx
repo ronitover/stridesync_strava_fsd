@@ -98,6 +98,7 @@ export default function FeedPage() {
         ) : items.length === 0 ? (
           <Card>
             <EmptyState
+              illustration="route"
               title="Nothing matches these filters"
               description={
                 scope === 'following'
@@ -113,8 +114,8 @@ export default function FeedPage() {
           </Card>
         ) : (
           <div className="space-y-4">
-            {items.map((a) => (
-              <ActivityCard key={a.id} activity={a} onDeleted={handleDeleted} />
+            {items.map((a, i) => (
+              <ActivityCard key={a.id} activity={a} index={i} onDeleted={handleDeleted} />
             ))}
           </div>
         )}

@@ -32,7 +32,8 @@ export function formatSpeed(kmh: number): string {
   return kmh.toFixed(1);
 }
 
-export function formatDuration(totalMinutes: number): string {
+export function formatDuration(minutes: number): string {
+  const totalMinutes = Math.round(minutes);
   const h = Math.floor(totalMinutes / 60);
   const m = Math.round(totalMinutes % 60);
   if (h === 0) return `${m}m`;

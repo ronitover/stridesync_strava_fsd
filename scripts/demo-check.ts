@@ -1,11 +1,12 @@
 // Browser walkthrough of the demo script. Requires `npm run dev` to be running.
-// Usage: npm run demo:check
+// Usage: npm run demo:check   (REDUCED_MOTION=1 emulates prefers-reduced-motion; SCREENSHOT_DIR overrides the output folder)
 import { chromium, type Page, type Locator } from 'playwright';
 import { execSync } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:5173';
-const SHOTS = 'docs/screenshots';
+const SHOTS = process.env.SCREENSHOT_DIR ?? 'docs/screenshots';
+const REDUCED = process.env.REDUCED_MOTION === '1';
 const TIMEOUT = 8000;
 const TOTAL_STEPS = 9;
 
@@ -86,7 +87,8 @@ async function main(): Promise<void> {
   seed();
 
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: REDUCED ? 'reduce' : 'no-preference' });
+  if (REDUCED) console.log('Emulating prefers-reduced-motion: reduce');
   page.on('console', (msg) => {
     if (msg.type() === 'error') consoleErrors.push(`[console] ${msg.text()}`);
   });
@@ -99,7 +101,8 @@ async function main(): Promise<void> {
     await step('1. Log in with the demo account', async () => {
       await page.goto(`${BASE}/feed`);
       await page.waitForURL('**/login');
-      await visible(page.getByText('Every kilometre counts toward your goal.'), 'tagline');
+      await visible(page.getByText('Every kilometre counts toward your goal.').first(), 'tagline');
+      if (!REDUCED) await page.waitForTimeout(3200); // let the hero route finish drawing
       await shot(page, 'login');
       await page.getByRole('button', { name: 'Use demo account' }).click();
       await page.locator('form button[type="submit"]').click();
@@ -182,8 +185,10 @@ async function main(): Promise<void> {
     await step("5c. Kudos on Rahul's half marathon persists with filters after refresh", async () => {
       const rahul = card(page, 'Half Marathon — Lodhi Garden');
       await rahul.first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      const kudosSaved = page.waitForResponse((r) => r.url().includes('/kudos') && r.request().method() === 'POST' && r.ok());
       await rahul.first().getByRole('button', { name: 'Give kudos' }).click();
       await visible(rahul.getByRole('button', { name: 'Remove kudos' }), 'kudos liked');
+      await kudosSaved;
       await page.reload();
       await visible(page.getByRole('button', { name: /Hide short/, pressed: true }), 'Hide short still active');
       await visible(page.getByRole('button', { name: 'Everyone', pressed: true }), 'Everyone still active');

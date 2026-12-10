@@ -17,10 +17,11 @@ import { cn } from '../utils/cn';
 
 interface ActivityCardProps {
   activity: Activity;
+  index?: number;
   onDeleted?: (id: string) => void;
 }
 
-export default function ActivityCard({ activity: a, onDeleted }: ActivityCardProps) {
+export default function ActivityCard({ activity: a, index = 0, onDeleted }: ActivityCardProps) {
   const { user } = useAuth();
   const { refreshProgress } = useGoals();
   const { showToast } = useToast();
@@ -57,7 +58,11 @@ export default function ActivityCard({ activity: a, onDeleted }: ActivityCardPro
   }
 
   return (
-    <article aria-label={`${a.title} by ${a.user.name}`}>
+    <article
+      aria-label={`${a.title} by ${a.user.name}`}
+      className="motion-safe:animate-[rise_320ms_ease-out_backwards]"
+      style={{ animationDelay: `${Math.min(index, 9) * 40}ms` }}
+    >
     <Card
       className={cn(
         'relative p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:hover:translate-y-0 sm:p-5',

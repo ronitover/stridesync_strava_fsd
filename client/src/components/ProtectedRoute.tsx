@@ -2,9 +2,12 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Navbar from './Navbar';
 import GoalMiniBar from './GoalMiniBar';
+import Confetti from './Confetti';
+import { useGoals } from '../context/GoalContext';
 
 export default function ProtectedRoute() {
   const { user, loading } = useAuth();
+  const { celebrating } = useGoals();
   const location = useLocation();
 
   if (loading) {
@@ -22,8 +25,11 @@ export default function ProtectedRoute() {
       <Navbar />
       <GoalMiniBar />
       <main className="mx-auto max-w-[1100px] px-4 py-6 md:py-8">
-        <Outlet />
+        <div key={location.pathname} className="motion-safe:animate-[fade-in_150ms_ease-out]">
+          <Outlet />
+        </div>
       </main>
+      {celebrating && <Confetti />}
     </div>
   );
 }

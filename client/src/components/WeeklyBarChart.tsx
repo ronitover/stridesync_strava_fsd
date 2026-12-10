@@ -56,7 +56,8 @@ export default function WeeklyBarChart({ history, targetKm }: WeeklyBarChartProp
                 width={barW}
                 height={barH}
                 rx="4"
-                className={`${h.met ? 'fill-brand' : 'fill-[#C9C9D1]'} transition-opacity ${hover !== null && hover !== i ? 'opacity-60' : ''}`}
+                className={`${h.met ? 'fill-brand' : 'fill-[#C9C9D1]'} transition-opacity motion-safe:animate-[grow_500ms_ease-out_both] ${hover !== null && hover !== i ? 'opacity-60' : ''}`}
+                style={{ transformBox: 'fill-box', transformOrigin: 'bottom', animationDelay: `${i * 50}ms` }}
               />
               <text x={x + barW / 2} y={HEIGHT - 10} textAnchor="middle" className={`text-[11px] ${isCurrent ? 'fill-ink font-semibold' : 'fill-muted'}`}>
                 {isCurrent ? 'This wk' : weekLabel(h.weekStart)}
@@ -65,10 +66,12 @@ export default function WeeklyBarChart({ history, targetKm }: WeeklyBarChartProp
           );
         })}
 
+        <g className="motion-safe:animate-[fade-in_400ms_ease-out_450ms_both]">
         <line x1={PAD.left} x2={WIDTH - PAD.right} y1={y(targetKm)} y2={y(targetKm)} className="stroke-ink-2" strokeWidth="1.5" strokeDasharray="6 5" />
         <text x={WIDTH - PAD.right} y={y(targetKm) - 6} textAnchor="end" className="fill-ink-2 text-[11px] font-semibold">
           Target {formatTarget(targetKm)} km
         </text>
+        </g>
       </svg>
 
       {hover !== null && (

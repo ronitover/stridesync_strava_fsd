@@ -12,6 +12,7 @@ import GoalProgressRing from '../components/GoalProgressRing';
 import ActivityCard from '../components/ActivityCard';
 import EmptyState from '../components/EmptyState';
 import Avatar from '../components/Avatar';
+import CountUp from '../components/CountUp';
 import SportIcon from '../components/SportIcon';
 import { SPORT_LABELS, formatDuration, formatKm, formatTarget, greeting } from '../utils/format';
 import { cn } from '../utils/cn';
@@ -102,10 +103,12 @@ export default function DashboardPage() {
           ) : goal ? (
             <div className="mt-5 flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
               <GoalProgressRing percent={goal.percent}>
-                <span className="text-3xl font-extrabold tabular-nums text-ink">{formatKm(goal.doneKm)}</span>
+                <span className="text-3xl font-extrabold tabular-nums text-ink">
+                  <CountUp value={goal.doneKm} format={formatKm} durationMs={900} />
+                </span>
                 <span className="text-sm font-medium tabular-nums text-muted">/ {formatTarget(goal.targetKm)} km</span>
                 <span className={cn('mt-1 text-xs font-bold tabular-nums', goal.percent >= 100 ? 'text-success' : 'text-brand')}>
-                  {goal.percent}%
+                  <CountUp value={goal.percent} durationMs={900} />%
                 </span>
               </GoalProgressRing>
               <div className="w-full flex-1 space-y-4">
@@ -122,7 +125,7 @@ export default function DashboardPage() {
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                  <StatBlock value={formatKm(goal.remainingKm)} unit="km" label="To go" />
+                  <StatBlock value={<CountUp value={goal.remainingKm} format={formatKm} />} unit="km" label="To go" />
                   <StatBlock value={goal.daysLeft} unit={goal.daysLeft === 1 ? 'day' : 'days'} label="Left this week" />
                 </div>
                 <p className="rounded-lg bg-brand-light px-3 py-2 text-sm text-ink-2">{tip}</p>
@@ -130,6 +133,7 @@ export default function DashboardPage() {
             </div>
           ) : (
             <EmptyState
+              illustration="trophy"
               title="No weekly goal yet"
               description="Set a weekly distance goal and every activity you log will count toward it."
               action={
@@ -146,9 +150,9 @@ export default function DashboardPage() {
           <div className="mt-4 grid grid-cols-3 gap-4">
             {stats ? (
               <>
-                <StatBlock value={formatKm(stats.thisWeek.km)} unit="km" label="Distance" />
-                <StatBlock value={formatDuration(stats.thisWeek.minutes)} label="Time" />
-                <StatBlock value={stats.thisWeek.count} label="Activities" />
+                <StatBlock value={<CountUp value={stats.thisWeek.km} format={formatKm} />} unit="km" label="Distance" />
+                <StatBlock value={<CountUp value={stats.thisWeek.minutes} format={formatDuration} />} label="Time" />
+                <StatBlock value={<CountUp value={stats.thisWeek.count} />} label="Activities" />
               </>
             ) : (
               [0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded bg-line/70" />)
@@ -172,6 +176,7 @@ export default function DashboardPage() {
           ) : recent.length === 0 ? (
             <Card>
               <EmptyState
+                illustration="shoe"
                 title="No activities yet"
                 description="Log your first run, ride or walk to start filling your week."
                 action={
@@ -183,8 +188,8 @@ export default function DashboardPage() {
             </Card>
           ) : (
             <div className="space-y-4">
-              {recent.map((a) => (
-                <ActivityCard key={a.id} activity={a} />
+              {recent.map((a, i) => (
+                <ActivityCard key={a.id} activity={a} index={i} />
               ))}
             </div>
           )}

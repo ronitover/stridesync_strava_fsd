@@ -33,7 +33,7 @@ export default function GoalProgressRing({ percent, size = 180, stroke = 14, chi
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - shown / 100)}
-          className={`${complete ? 'text-success' : 'text-brand'} transition-[stroke-dashoffset,color] duration-700 ease-out motion-reduce:transition-none`}
+          className={`${complete ? 'text-success' : 'text-brand'} transition-[stroke-dashoffset,color] duration-[900ms] ease-out motion-reduce:transition-none`}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>
