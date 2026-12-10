@@ -1,0 +1,17 @@
+{
+  "name": "stridesync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StrideSync: live weekly goal tracking and a smarter activity feed (MERN + TypeScript)",
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "seed": "npm run seed --prefix server",
+    "typecheck": "npm run typecheck --prefix server && npm run typecheck --prefix client",
+    "build": "npm run build --prefix server && npm run build --prefix client",
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
