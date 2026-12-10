@@ -34,7 +34,7 @@ With `npm run dev` running, `npm run demo:check` re-seeds the database, drives t
 
 ## Image credits
 
-No third-party photos are bundled. All visuals are drawn in code: the WebGL login hero, route thumbnails, empty-state illustrations and the logo. The login hero has an optional photo slot (`HERO_PHOTO` in `client/src/components/LoginHero.tsx`). If you add a free-licence image (Unsplash or Pexels) to `client/public/images/`, credit the photographer, source link and licence here.
+Photos: the login hero uses `client/public/images/login-hero.jpg` (set in `HERO_PHOTO` in `client/src/components/LoginHero.tsx`), and `npm run seed` attaches two photos from `server/seed/photos/` to demo activities. All three are free-licence images supplied by the project owner. Route thumbnails, empty-state illustrations and the logo are drawn in code.
 
 ## Typography
 

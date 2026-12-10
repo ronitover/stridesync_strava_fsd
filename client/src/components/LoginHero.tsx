@@ -2,9 +2,9 @@ import { useCallback, useState, type ReactNode } from 'react';
 import LoginHeroCanvas from './LoginHeroCanvas';
 import { cn } from '../utils/cn';
 
-// Optional free-licence photo (e.g. '/images/login-hero.jpg' in client/public). Without one the
-// panel uses the brand gradient underneath the tint and shader.
-const HERO_PHOTO: string | null = null;
+// Free-licence photo in client/public/images. If it fails to load the panel falls back to the
+// brand gradient underneath the tint and shader.
+const HERO_PHOTO: string | null = '/images/login-hero.jpg';
 
 interface LoginHeroProps {
   className?: string;
@@ -21,7 +21,7 @@ export default function LoginHero({ className, routeBaseline, children }: LoginH
   return (
     <div className={cn('relative isolate overflow-hidden bg-gradient-to-br from-brand to-brand-dark text-white', className)}>
       {photoOk && HERO_PHOTO && (
-        <img src={HERO_PHOTO} alt="" aria-hidden="true" onError={() => setPhotoOk(false)} className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <img src={HERO_PHOTO} alt="" aria-hidden="true" onError={() => setPhotoOk(false)} className="absolute inset-0 -z-10 h-full w-full object-cover object-[center_30%]" />
       )}
       {photoOk && <div className="absolute inset-0 -z-10 bg-brand/60 mix-blend-multiply" />}
       {webgl && <LoginHeroCanvas routeBaseline={routeBaseline} onUnavailable={handleUnavailable} className="absolute inset-0 -z-10 h-full w-full" />}

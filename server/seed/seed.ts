@@ -11,6 +11,7 @@ import { SPORTS, type SportType } from '../src/types/index.js';
 import { generateRoute } from '../src/utils/route.js';
 import { UPLOADS_DIR } from '../src/utils/uploads.js';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const AVATAR_COLORS = ['#FC4C02', '#2563EB', '#15803D', '#9333EA', '#BE185D'];
@@ -22,6 +23,8 @@ interface SeedActivity {
   durationMin: number;
   date: Date;
   notes?: string;
+  // File in server/seed/photos, copied into uploads and attached as the activity photo.
+  photo?: string;
 }
 
 async function main(): Promise<void> {
@@ -128,7 +131,7 @@ async function main(): Promise<void> {
       { type: 'ride', distanceKm: 30, durationMin: 80, date: past(3, 5, 6), title: 'Morning Ride' },
       { type: 'ride', distanceKm: 45, durationMin: 115, date: past(2, 5, 6), title: 'Saturday Ride' },
       { type: 'swim', distanceKm: 1.5, durationMin: 40, date: past(1, 2, 7), title: 'Pool Session' },
-      { type: 'ride', distanceKm: 60, durationMin: 165, date: past(1, 6, 6), title: 'Sunday Long Ride', notes: 'Nandi Hills loop, great weather.' },
+      { type: 'ride', distanceKm: 60, durationMin: 165, date: past(1, 6, 6), title: 'Sunday Long Ride', notes: 'Nandi Hills loop, great weather.', photo: 'road-cyclists.jpg' },
       { type: 'ride', distanceKm: 1.2, durationMin: 5, date: thisWeek(0.1), title: 'Commute Ride' },
       { type: 'ride', distanceKm: 1.8, durationMin: 7, date: thisWeek(0.45), title: 'Commute Ride' },
       { type: 'ride', distanceKm: 25, durationMin: 65, date: thisWeek(0.6), title: 'Morning Ride' },
@@ -142,7 +145,7 @@ async function main(): Promise<void> {
     ]],
     [meera._id, [
       run(8, 46, past(2, 3, 6), 'Morning Run'),
-      run(10, 58, past(1, 6, 6), 'Sunday Long Run'),
+      { ...run(10, 58, past(1, 6, 6), 'Sunday Long Run', 'Drills with the run club first, then 10 easy.'), photo: 'group-training.jpg' },
       run(5, 29, thisWeek(0.4), 'Morning Run'),
       { type: 'walk', distanceKm: 1.4, durationMin: 18, date: thisWeek(0.65), title: 'Lunch Walk' },
     ]],
@@ -152,7 +155,18 @@ async function main(): Promise<void> {
     ...priyaActivities.map((a) => ({ ...a, userId: priya._id })),
     ...others.flatMap(([userId, list]) => list.map((a) => ({ ...a, userId }))),
   ];
-  await Activity.insertMany(docs.map((d, i) => ({ ...d, route: generateRoute(i + 1, d.type) })));
+  const photoDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'photos');
+  await Activity.insertMany(
+    docs.map(({ photo, ...d }, i) => {
+      let photoUrl: string | null = null;
+      if (photo) {
+        const name = `seed-${i}-${photo}`;
+        fs.copyFileSync(path.join(photoDir, photo), path.join(UPLOADS_DIR, name));
+        photoUrl = `/uploads/${name}`;
+      }
+      return { ...d, photoUrl, route: generateRoute(i + 1, d.type) };
+    })
+  );
 
   // Kudos: each user Priya follows gives kudos to her two most recent activities.
   const priyaRecent = await Activity.find({ userId: priya._id }).sort({ date: -1 }).limit(2).select('_id');
