@@ -2,6 +2,13 @@ import './config/env.js';
 import express from 'express';
 import cors from 'cors';
 import { connectDB } from './config/db.js';
+import authRoutes from './routes/authRoutes.js';
+import activityRoutes from './routes/activityRoutes.js';
+import feedRoutes from './routes/feedRoutes.js';
+import goalRoutes from './routes/goalRoutes.js';
+import statsRoutes from './routes/statsRoutes.js';
+import userRoutes from './routes/userRoutes.js';
+import { errorHandler, notFound } from './middleware/errorHandler.js';
 
 const app = express();
 
@@ -11,6 +18,16 @@ app.use(express.json({ limit: '100kb' }));
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
 });
+
+app.use('/api/auth', authRoutes);
+app.use('/api/activities', activityRoutes);
+app.use('/api/feed', feedRoutes);
+app.use('/api/goals', goalRoutes);
+app.use('/api/stats', statsRoutes);
+app.use('/api/users', userRoutes);
+
+app.use('/api', notFound);
+app.use(errorHandler);
 
 const PORT = Number(process.env.PORT) || 5050;
 
