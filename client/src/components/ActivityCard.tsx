@@ -10,6 +10,8 @@ import SportIcon from './SportIcon';
 import HighlightBadge from './HighlightBadge';
 import KudosButton from './KudosButton';
 import ConfirmDialog from './ConfirmDialog';
+import RouteThumbnail from './RouteThumbnail';
+import PhotoWithStats from './PhotoWithStats';
 import { SPORT_LABELS, formatDuration, formatKm, fullDate, paceFor, relativeTime } from '../utils/format';
 import { cn } from '../utils/cn';
 
@@ -112,6 +114,21 @@ export default function ActivityCard({ activity: a, onDeleted }: ActivityCardPro
         <h3 className="text-lg font-bold leading-snug text-ink">{a.title}</h3>
         {a.isHighlight && a.highlightReason && <HighlightBadge reason={a.highlightReason} type={a.type} />}
       </div>
+
+      {(a.photoUrl || (a.route && a.route.length > 1)) && (
+        <div className={cn('mt-3 grid gap-3', a.photoUrl && a.route && a.route.length > 1 && 'md:grid-cols-2')}>
+          {a.photoUrl && (
+            <PhotoWithStats
+              src={a.photoUrl}
+              alt={`Photo from ${a.title}`}
+              stats={`${formatKm(a.distanceKm)} km · ${pace.value} ${pace.unit} · ${formatDuration(a.durationMin)}`}
+            />
+          )}
+          {a.route && a.route.length > 1 && (
+            <RouteThumbnail route={a.route} label={a.title} className={a.photoUrl ? 'h-[180px] md:h-auto' : 'h-[180px]'} />
+          )}
+        </div>
+      )}
 
       <dl className="mt-3 grid grid-cols-3 gap-4 border-y border-line/70 py-3">
         <div>

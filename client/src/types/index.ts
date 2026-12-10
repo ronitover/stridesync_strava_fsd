@@ -29,6 +29,8 @@ export interface Activity {
   kudosCount: number;
   liked: boolean;
   user: UserSummary;
+  route?: [number, number][];
+  photoUrl?: string | null;
 }
 
 export interface WeekHistory {

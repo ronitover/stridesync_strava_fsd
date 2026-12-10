@@ -12,6 +12,8 @@ export interface IActivity {
   isHighlight: boolean;
   highlightReason: HighlightReason | null;
   kudos: Types.ObjectId[];
+  route?: [number, number][];
+  photoUrl?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -42,6 +44,8 @@ const activitySchema = new Schema<IActivity>(
     isHighlight: { type: Boolean, default: false },
     highlightReason: { type: String, enum: ['first', 'longest', 'fastest', null], default: null },
     kudos: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    route: { type: [[Number]], default: undefined },
+    photoUrl: { type: String, default: null },
   },
   { timestamps: true }
 );

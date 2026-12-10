@@ -46,6 +46,25 @@ async function step(name: string, fn: () => Promise<void>): Promise<void> {
 }
 
 const miniBar = (page: Page) => page.locator('a[href="/goals"][aria-label*="goal"]');
+const routeThumbs = (scope: Page | Locator) => scope.locator('svg[aria-label^="Route map for"]');
+
+// At least one route thumbnail with a real polyline, start and finish dots.
+async function assertRoutes(scope: Page | Locator, where: string): Promise<void> {
+  await visible(routeThumbs(scope), `route thumbnail on ${where}`);
+  const thumb = routeThumbs(scope).first();
+  const points = (await thumb.locator('polyline[data-route]').getAttribute('points')) ?? '';
+  if (points.split(' ').length < 2) throw new Error(`route polyline on ${where} has no points`);
+  if ((await thumb.locator('circle').count()) !== 2) throw new Error(`route on ${where} is missing start/finish dots`);
+}
+
+// A generated 800x600 JPEG so the check doesn't depend on a file in the repo.
+async function makeTestPhoto(page: Page): Promise<Buffer> {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.setContent(`<body style="margin:0;height:600px;background:linear-gradient(160deg,#87b5e5 0%,#f4c27a 55%,#5d8a4e 56%,#2f5d2a 100%)">
+    <div style="position:absolute;left:0;right:0;top:330px;height:40px;background:#c9b48f;transform:skewY(-4deg)"></div></body>`);
+  return page.screenshot({ type: 'jpeg', quality: 80 });
+}
+
 const card = (page: Page, ...texts: string[]) => {
   let loc = page.locator('article');
   for (const t of texts) loc = loc.filter({ hasText: t });
@@ -72,6 +91,9 @@ async function main(): Promise<void> {
     if (msg.type() === 'error') consoleErrors.push(`[console] ${msg.text()}`);
   });
   page.on('pageerror', (err) => consoleErrors.push(`[pageerror] ${err.message}`));
+  const photoPage = await browser.newPage();
+  const testPhoto = await makeTestPhoto(photoPage);
+  await photoPage.close();
 
   try {
     await step('1. Log in with the demo account', async () => {
@@ -92,6 +114,7 @@ async function main(): Promise<void> {
       await visible(page.getByText(/km a day for the next|km today hits your goal/), 'goal tip');
       await visible(page.getByRole('heading', { name: 'Recent activities' }), 'recent activities');
       await visible(page.locator('article'), 'an activity card');
+      await assertRoutes(page, 'dashboard');
       await shot(page, 'dashboard');
     });
 
@@ -104,6 +127,8 @@ async function main(): Promise<void> {
       await visible(page.getByText(/^5:30\s*\/km$/), 'pace 5:30 /km');
       await visible(page.getByText('20.0 / 20 km (100%)'), 'preview 20.0 / 20 km (100%)');
       await visible(page.getByText('This will bring you to'), 'preview sentence');
+      await page.getByLabel('Add a photo').setInputFiles({ name: 'morning-run.jpg', mimeType: 'image/jpeg', buffer: testPhoto });
+      await visible(page.getByAltText('Selected photo preview'), 'photo preview');
       await shot(page, 'log-activity');
       await page.getByRole('button', { name: 'Save activity' }).click();
       await page.waitForURL(`${BASE}/`);
@@ -115,6 +140,13 @@ async function main(): Promise<void> {
       await visible(miniBar(page).filter({ hasText: '20.0 / 20 km' }), 'mini bar 20.0 / 20 km');
       await visible(miniBar(page).filter({ hasText: 'Weekly goal completed ✓' }), 'mini bar completed text');
       if ((await miniBar(page).first().locator('div.bg-success').count()) === 0) throw new Error('mini bar progress line is not green');
+      const newRun = card(page, 'Priya Sharma', '8.0').first();
+      const photo = newRun.locator('figure img');
+      await visible(photo, 'uploaded photo on the new run');
+      const loaded = await photo.evaluate((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0);
+      if (!loaded) throw new Error('uploaded photo did not load');
+      await visible(newRun.locator('figcaption').getByText('8.0 km · 5:30 /km · 44m'), 'stats watermark "8.0 km · 5:30 /km · 44m"');
+      await assertRoutes(newRun, 'the new run card');
       await shot(page, 'goal-completed');
     });
 
@@ -127,6 +159,9 @@ async function main(): Promise<void> {
       await page.waitForURL(/scope=all.*type=run.*highlights=1/);
       await visible(card(page, 'Priya Sharma', '8.0', 'Longest run'), "Priya's 8 km run with Longest run badge");
       await visible(card(page, 'Half Marathon — Lodhi Garden', 'Longest run'), "Rahul's half marathon");
+      await assertRoutes(page, 'feed');
+      await assertRoutes(card(page, 'Half Marathon — Lodhi Garden'), "Rahul's card");
+      await visible(card(page, 'Priya Sharma', '8.0').locator('figure img'), 'photo on the new run in the feed');
       await shot(page, 'feed-highlights');
     });
 

@@ -6,6 +6,8 @@ import { currentUserId } from '../middleware/auth.js';
 import { recomputeHighlights } from '../utils/highlight.js';
 import { computeProgress, progressMessage } from '../utils/progress.js';
 import { addDays, getWeekBounds } from '../utils/dates.js';
+import { generateRoute, seedFromId } from '../utils/route.js';
+import { removeUpload } from '../utils/uploads.js';
 import type { ActivityDTO, SportType } from '../types/index.js';
 
 interface PopulatedUser {
@@ -32,6 +34,8 @@ export function toActivityDTO(a: PopulatedActivity, viewerId: string): ActivityD
     kudosCount: a.kudos.length,
     liked: a.kudos.some((id) => String(id) === viewerId),
     user: { id: String(a.userId._id), name: a.userId.name, avatarColor: a.userId.avatarColor },
+    route: a.route,
+    photoUrl: a.photoUrl ?? null,
   };
 }
 
@@ -78,7 +82,14 @@ export const createActivity = asyncHandler(async (req: Request, res: Response) =
   const userId = currentUserId(req);
   const input = req.body as ActivityInput;
 
-  const created = await Activity.create({ ...input, title: input.title || undefined, userId });
+  const id = new Types.ObjectId();
+  const created = await Activity.create({
+    ...input,
+    _id: id,
+    title: input.title || undefined,
+    userId,
+    route: generateRoute(seedFromId(String(id)), input.type),
+  });
   await recomputeHighlights(userId, input.type);
 
   const goalProgress = await computeProgress(userId);
@@ -113,8 +124,25 @@ export const deleteActivity = asyncHandler(async (req: Request, res: Response) =
   const userId = currentUserId(req);
   const activity = await findOwned(req.params.id, userId);
   await activity.deleteOne();
+  removeUpload(activity.photoUrl);
   await recomputeHighlights(userId, activity.type);
   res.json({ goalProgress: await computeProgress(userId) });
+});
+
+// Ownership is checked before multer writes anything to disk.
+export const requireOwner = asyncHandler(async (req: Request, _res: Response, next) => {
+  await findOwned(req.params.id, currentUserId(req));
+  next();
+});
+
+export const setPhoto = asyncHandler(async (req: Request, res: Response) => {
+  const userId = currentUserId(req);
+  if (!req.file) throw new HttpError(400, 'Choose a photo to upload', 'photo');
+  const activity = await findOwned(req.params.id, userId);
+  removeUpload(activity.photoUrl);
+  activity.photoUrl = `/uploads/${req.file.filename}`;
+  await activity.save();
+  res.json({ photoUrl: activity.photoUrl });
 });
 
 export const toggleKudos = asyncHandler(async (req: Request, res: Response) => {

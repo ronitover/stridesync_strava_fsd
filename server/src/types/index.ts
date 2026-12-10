@@ -59,4 +59,6 @@ export interface ActivityDTO {
   kudosCount: number;
   liked: boolean;
   user: UserSummary;
+  route?: [number, number][];
+  photoUrl?: string | null;
 }

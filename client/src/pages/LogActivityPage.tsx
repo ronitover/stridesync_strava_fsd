@@ -20,6 +20,9 @@ interface FormErrors {
 }
 
 // Today keeps the current time; a past date uses the current clock time on that day.
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
 function buildDate(dateStr: string): Date {
   const now = new Date();
   if (dateStr === toDateInput(now)) return now;
@@ -44,6 +47,36 @@ export default function LogActivityPage() {
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
   const [saving, setSaving] = useState(false);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoError, setPhotoError] = useState('');
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+
+  // Preview URL for the chosen photo, released when it changes.
+  useEffect(() => {
+    if (!photo) {
+      setPhotoPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(photo);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+
+  function handlePhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] ?? null;
+    e.target.value = '';
+    if (!file) return;
+    if (!PHOTO_TYPES.includes(file.type)) {
+      setPhotoError('Choose a JPG, PNG or WebP image');
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      setPhotoError('Photo must be 5 MB or smaller');
+      return;
+    }
+    setPhotoError('');
+    setPhoto(file);
+  }
 
   useEffect(() => {
     document.title = 'Log activity · StrideSync';
@@ -103,6 +136,15 @@ export default function LogActivityPage() {
         notes: notes.trim(),
       });
       const { activity, goalProgress, message } = res.data;
+      if (photo) {
+        const form = new FormData();
+        form.append('photo', photo);
+        try {
+          await api.post<{ photoUrl: string }>(`/activities/${activity.id}/photo`, form);
+        } catch (err) {
+          showToast(getErrorMessage(err, 'Activity saved, but the photo upload failed'), 'error');
+        }
+      }
       showToast(message, 'success');
       if (activity.isHighlight && activity.highlightReason) {
         const sport = SPORT_LABELS[activity.type].toLowerCase();
@@ -240,6 +282,34 @@ export default function LogActivityPage() {
               <span className="text-red-600">{errors.notes}</span>
               <span className="tabular-nums text-muted">{notes.length}/280</span>
             </div>
+          </div>
+
+          <div className="mt-4">
+            <span className="mb-1.5 block text-sm font-medium text-ink">
+              Photo <span className="font-normal text-muted">(optional)</span>
+            </span>
+            {photoPreview ? (
+              <div className="flex items-center gap-3">
+                <img src={photoPreview} alt="Selected photo preview" className="h-20 w-28 rounded-lg border border-line object-cover" />
+                <div className="min-w-0 text-sm">
+                  <p className="truncate font-medium text-ink">{photo?.name}</p>
+                  <button type="button" onClick={() => setPhoto(null)} className="mt-1 text-sm font-semibold text-red-600 hover:text-red-700 cursor-pointer">
+                    Remove photo
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-line px-4 py-5 text-sm font-medium text-ink-2 transition-colors hover:border-brand hover:text-brand focus-within:ring-2 focus-within:ring-brand">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <circle cx="9" cy="11" r="2" />
+                  <path d="M21 17l-5-5-8 7" />
+                </svg>
+                Add a photo (JPG, PNG or WebP, up to 5 MB)
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhoto} className="sr-only" aria-label="Add a photo" />
+              </label>
+            )}
+            {photoError && <p className="mt-1 text-sm text-red-600">{photoError}</p>}
           </div>
         </Card>
 
