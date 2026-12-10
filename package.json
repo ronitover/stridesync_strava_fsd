@@ -8,10 +8,15 @@
     "seed": "npm run seed --prefix server",
     "typecheck": "npm run typecheck --prefix server && npm run typecheck --prefix client",
     "build": "npm run build --prefix server && npm run build --prefix client",
-    "install:all": "npm install && npm install --prefix server && npm install --prefix client"
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "demo:check": "tsx scripts/demo-check.ts"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "devDependencies": {
-    "concurrently": "^9.1.0"
+    "concurrently": "^9.1.0",
+    "playwright": "^1.65.2",
+    "tsx": "^4.23.15"
   }
 }

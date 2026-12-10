@@ -34,10 +34,10 @@ export default function LoginPage() {
     document.title = (mode === 'login' ? 'Log in' : 'Sign up') + ' · StrideSync';
   }, [mode]);
 
-  if (user) {
-    const from = (location.state as { from?: string } | null)?.from ?? '/';
-    return <Navigate to={from} replace />;
-  }
+  // Return to the page that redirected here (e.g. /feed), or the dashboard.
+  const from = (location.state as { from?: string } | null)?.from ?? '/';
+
+  if (user) return <Navigate to={from} replace />;
 
   function validate(): FormErrors {
     const next: FormErrors = {};
@@ -60,7 +60,7 @@ export default function LoginPage() {
     try {
       if (mode === 'login') await login(email, password);
       else await register(name, email, password);
-      navigate('/', { replace: true });
+      navigate(from, { replace: true });
     } catch (err) {
       const field = getErrorField(err);
       const message = getErrorMessage(err);

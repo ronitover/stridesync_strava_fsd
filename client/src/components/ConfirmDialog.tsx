@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import Button from './ui/Button';
 
 interface ConfirmDialogProps {
@@ -26,7 +27,8 @@ export default function ConfirmDialog({ open, title, message, confirmLabel = 'De
 
   if (!open) return null;
 
-  return (
+  // Portal to <body> so a transformed ancestor (e.g. a hovered card) can't trap the fixed overlay.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-sm" onClick={onCancel}>
       <div
         role="dialog"
@@ -48,6 +50,7 @@ export default function ConfirmDialog({ open, title, message, confirmLabel = 'De
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

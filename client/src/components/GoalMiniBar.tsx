@@ -6,11 +6,11 @@ import { cn } from '../utils/cn';
 export default function GoalMiniBar() {
   const { primaryGoal, progress } = useGoals();
 
-  if (!progress) return <div className="h-10 border-b border-line bg-white" />;
+  if (!progress) return <div className="sticky top-[60px] z-30 h-10 border-b border-line bg-white" />;
 
   if (!primaryGoal) {
     return (
-      <Link to="/goals" className="block border-b border-line bg-white hover:bg-brand-light/50">
+      <Link to="/goals" className="sticky top-[60px] z-30 block border-b border-line bg-white hover:bg-brand-light/50">
         <div className="mx-auto flex h-10 max-w-[1100px] items-center px-4 text-sm font-semibold text-brand">
           Set a weekly goal →
         </div>
@@ -26,7 +26,7 @@ export default function GoalMiniBar() {
     <Link
       to="/goals"
       aria-label={`${label} goal: ${formatKm(g.doneKm)} of ${formatTarget(g.targetKm)} km. View goals`}
-      className={cn('relative block border-b transition-colors', complete ? 'border-success/30 bg-success/10' : 'border-line bg-white hover:bg-brand-light/40')}
+      className={cn('sticky top-[60px] z-30 block border-b transition-colors', complete ? 'border-[#cfe9db] bg-[#ecf7f1]' : 'border-line bg-white hover:bg-[#fff8f4]')}
     >
       <div className="mx-auto flex h-10 max-w-[1100px] items-center gap-2 overflow-hidden whitespace-nowrap px-4 text-sm">
         <span className={cn('font-semibold', complete ? 'text-success' : 'text-ink')}>{label} goal</span>

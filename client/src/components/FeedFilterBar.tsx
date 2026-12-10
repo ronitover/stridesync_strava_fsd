@@ -24,7 +24,7 @@ export default function FeedFilterBar({ filters, countText, onChange, onClear }:
   const hasFilters = filters.type !== null || filters.highlights || filters.hideShort;
 
   return (
-    <div className="sticky top-[60px] z-30 -mx-4 border-b border-line bg-surface/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-card sm:border sm:bg-white/90 sm:px-4">
+    <div className="sticky top-[100px] z-20 -mx-4 border-b border-line bg-surface/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-card sm:border sm:bg-white/90 sm:px-4">
       <div className="flex flex-wrap items-center gap-3">
         <div role="group" aria-label="Feed scope" className="inline-flex rounded-lg bg-surface p-1 sm:bg-surface">
           {(['following', 'all'] as FeedScope[]).map((s) => (
@@ -45,7 +45,7 @@ export default function FeedFilterBar({ filters, countText, onChange, onClear }:
         <p className="ml-auto text-sm tabular-nums text-muted">{countText}</p>
       </div>
 
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+      <div className="mt-3 flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
         <Chip active={filters.type === null} onClick={() => onChange({ type: null })}>
           All
         </Chip>
@@ -55,7 +55,7 @@ export default function FeedFilterBar({ filters, countText, onChange, onClear }:
             {SPORT_LABELS[s]}
           </Chip>
         ))}
-        <span className="mx-1 w-px shrink-0 bg-line" aria-hidden="true" />
+        <span className="mx-1 w-px shrink-0 bg-line md:hidden" aria-hidden="true" />
         <Chip active={filters.highlights} onClick={() => onChange({ highlights: !filters.highlights })}>
           ★ Highlights only
         </Chip>

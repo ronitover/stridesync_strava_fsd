@@ -127,11 +127,11 @@ export default function LogActivityPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-5xl">
       <h1 className="text-2xl font-bold tracking-tight text-ink md:text-3xl">Log activity</h1>
       <p className="mt-1 text-sm text-muted">Your pace and goal progress update as you type.</p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-6">
+      <form onSubmit={handleSubmit} noValidate className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_320px]">
         <Card className="p-5 sm:p-6">
           <fieldset>
             <legend className="mb-3 text-sm font-medium text-ink">Sport</legend>
@@ -243,7 +243,7 @@ export default function LogActivityPage() {
           </div>
         </Card>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:sticky lg:top-[124px] lg:grid-cols-1">
           <Card className="p-5" aria-live="polite">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Live {pace?.label.toLowerCase() ?? (type === 'ride' ? 'speed' : 'pace')}</p>
             <p className="mt-2 text-3xl font-extrabold tabular-nums text-ink">
@@ -283,15 +283,14 @@ export default function LogActivityPage() {
               <p className="mt-2 text-sm text-muted">No active goal for {SPORT_LABELS[type].toLowerCase()}s. It still counts in your feed.</p>
             )}
           </Card>
-        </div>
-
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="secondary" onClick={() => navigate(-1)}>
-            Cancel
-          </Button>
-          <Button type="submit" loading={saving}>
-            Save activity
-          </Button>
+          <div className="flex justify-end gap-2 sm:col-span-2 lg:col-span-1">
+            <Button type="button" variant="secondary" onClick={() => navigate(-1)}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={saving} className="flex-1 sm:flex-none lg:flex-1">
+              Save activity
+            </Button>
+          </div>
         </div>
       </form>
     </div>

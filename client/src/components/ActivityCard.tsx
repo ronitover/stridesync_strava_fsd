@@ -55,6 +55,7 @@ export default function ActivityCard({ activity: a, onDeleted }: ActivityCardPro
   }
 
   return (
+    <article aria-label={`${a.title} by ${a.user.name}`}>
     <Card
       className={cn(
         'relative p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:hover:translate-y-0 sm:p-5',
@@ -146,5 +147,6 @@ export default function ActivityCard({ activity: a, onDeleted }: ActivityCardPro
         onCancel={() => setConfirming(false)}
       />
     </Card>
+    </article>
   );
 }

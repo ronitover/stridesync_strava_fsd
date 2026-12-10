@@ -28,6 +28,10 @@ The seed **deletes** users, activities and goals, so it refuses to run when `NOD
 
 Or click **Use demo account** on the login page. Priya starts at **12.0 / 20 km** on her weekly run goal. Log an 8 km / 44 min run to complete it and earn a "Longest run" badge. Re-run `npm run seed` to reset.
 
+## Browser demo check
+
+With `npm run dev` running, `npm run demo:check` re-seeds the database, drives the full demo in headless Chromium (Playwright), asserts the key numbers at each step, fails on any browser console error, saves 1280×800 screenshots to `docs/screenshots/`, and re-seeds again at the end. First run only: `npx playwright install chromium`.
+
 ## Notes
 
 - The API runs on port **5050**, not 5000, because macOS's AirPlay Receiver occupies port 5000.
