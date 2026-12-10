@@ -56,7 +56,7 @@ export default function EmptyState({ title, description, action, illustration }:
           <Art kind={illustration} />
         </div>
       ) : (
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-light text-brand">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-surface text-ink-2">
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
             <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />
           </svg>

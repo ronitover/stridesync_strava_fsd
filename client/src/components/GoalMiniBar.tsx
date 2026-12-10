@@ -33,8 +33,9 @@ export default function GoalMiniBar() {
 
   if (!primaryGoal) {
     return (
-      <Link to="/goals" className="rounded-full px-3 py-1.5 text-sm font-semibold text-brand hover:bg-brand-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-        Set a weekly goal →
+      <Link to="/goals" className="rounded-full px-3 py-1.5 whitespace-nowrap text-sm font-semibold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+        <span className="sm:hidden">Set goal</span>
+        <span className="hidden sm:inline">Set a weekly goal</span>
       </Link>
     );
   }
@@ -51,7 +52,7 @@ export default function GoalMiniBar() {
           ? `${label} goal completed: ${formatKm(g.doneKm)} of ${formatTarget(g.targetKm)} km. View goals`
           : `${label} goal: ${formatKm(g.doneKm)} of ${formatTarget(g.targetKm)} km, ${formatKm(g.remainingKm)} km to go. View goals`
       }
-      title={complete ? 'Weekly goal completed ✓' : `${formatKm(g.remainingKm)} km to go · ${g.daysLeft} days left`}
+      title={complete ? 'Weekly goal completed' : `${formatKm(g.remainingKm)} km to go · ${g.daysLeft} days left`}
       className={cn(
         'inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold tabular-nums transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
@@ -73,21 +74,5 @@ export default function GoalMiniBar() {
         {formatKm(g.doneKm)}/{formatTarget(g.targetKm)}
       </span>
     </Link>
-  );
-}
-
-// 3px progress line along the bottom edge of the navbar.
-export function GoalProgressLine() {
-  const { primaryGoal } = useGoals();
-  if (!primaryGoal) return <div className="h-[3px] bg-line/60" />;
-  const complete = primaryGoal.doneKm >= primaryGoal.targetKm;
-  return (
-    <div className="h-[3px] bg-line/60">
-      <div
-        data-goal-line
-        className={cn('h-full transition-[width,background-color] duration-700 ease-out motion-reduce:transition-none', complete ? 'bg-success' : 'bg-brand')}
-        style={{ width: `${Math.min(primaryGoal.percent, 100)}%` }}
-      />
-    </div>
   );
 }

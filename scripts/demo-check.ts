@@ -137,13 +137,13 @@ async function main(): Promise<void> {
       await page.waitForURL(`${BASE}/`);
     });
 
-    await step('4. Dashboard: goal completed toasts, 20.0 / 20 km, green bar', async () => {
+    await step('4. Dashboard: goal completed toasts, 20.0 / 20 km, green chip', async () => {
       await visible(page.getByText('Weekly goal completed!'), 'toast "Weekly goal completed!"');
       await visible(page.getByText('🏅 New personal best: longest run'), 'personal best toast');
       await visible(miniBar(page).filter({ hasText: '20.0 / 20 km' }), 'mini bar 20.0 / 20 km');
       await visible(page.locator('a[href="/goals"][aria-label*="goal completed"]'), 'navbar goal chip in completed state');
       await visible(miniBar(page).locator('[data-goal-tick]'), 'green tick on the goal chip');
-      if ((await page.locator('header [data-goal-line].bg-success').count()) === 0) throw new Error('navbar progress line is not green');
+      if (!((await miniBar(page).getAttribute('class')) ?? '').includes('text-success')) throw new Error('navbar goal chip is not green');
       const newRun = card(page, 'Priya Sharma', '8.0').first();
       const photo = newRun.locator('figure img');
       await visible(photo, 'uploaded photo on the new run');

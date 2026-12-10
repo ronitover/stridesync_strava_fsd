@@ -76,7 +76,7 @@ export default function FeedPage() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
-      <div className="space-y-4 lg:col-span-2">
+      <div className="min-w-0 space-y-4 lg:col-span-2">
         <h1 className="text-2xl font-bold tracking-tight text-ink md:text-3xl">Smart Feed</h1>
         <FeedFilterBar
           filters={filters}
@@ -123,7 +123,7 @@ export default function FeedPage() {
 
       <aside className="space-y-6 lg:pt-[52px]">
         <Card className="p-5">
-          <h2 className="font-bold text-ink">Cut through the noise</h2>
+          <h2 className="font-bold text-ink">How the filters work</h2>
           <ul className="mt-3 space-y-3 text-sm text-ink-2">
             <li>
               <span className="font-semibold text-ink">Following / Everyone.</span> Your circle, or every athlete on StrideSync.

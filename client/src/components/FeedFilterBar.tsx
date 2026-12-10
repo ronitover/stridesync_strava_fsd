@@ -24,7 +24,7 @@ export default function FeedFilterBar({ filters, countText, onChange, onClear }:
   const hasFilters = filters.type !== null || filters.highlights || filters.hideShort;
 
   return (
-    <div className="sticky top-[59px] z-20 -mx-4 border-b border-line bg-surface/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-card sm:border sm:bg-white/90 sm:px-4">
+    <div className="sticky top-[57px] z-20 -mx-4 border-b border-line bg-surface/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-card sm:border sm:bg-white/90 sm:px-4">
       <div className="flex flex-wrap items-center gap-3">
         <div role="group" aria-label="Feed scope" className="inline-flex rounded-lg bg-surface p-1 sm:bg-surface">
           {(['following', 'all'] as FeedScope[]).map((s) => (
@@ -63,7 +63,7 @@ export default function FeedFilterBar({ filters, countText, onChange, onClear }:
           Hide short (&lt; 2 km)
         </Chip>
         {hasFilters && (
-          <button type="button" onClick={onClear} className="shrink-0 px-2 text-sm font-semibold text-brand hover:text-brand-dark cursor-pointer">
+          <button type="button" onClick={onClear} className="shrink-0 rounded px-2 py-1.5 text-sm font-semibold text-ink-2 underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand cursor-pointer">
             Clear all
           </button>
         )}

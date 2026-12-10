@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Logo from './Logo';
 import Avatar from './Avatar';
-import GoalMiniBar, { GoalProgressLine } from './GoalMiniBar';
+import GoalMiniBar from './GoalMiniBar';
 import { cn } from '../utils/cn';
 
 const icons = {
@@ -124,7 +124,6 @@ export default function Navbar() {
           </div>
         </div>
       </div>
-      <GoalProgressLine />
     </header>
   );
 }

@@ -131,7 +131,7 @@ export default function GoalsPage() {
             ) : (
               <Card
                 key={g.goalId}
-                className={cn('p-5 transition-shadow', !g.active && 'bg-surface/60', chartGoal?.goalId === g.goalId && 'ring-2 ring-brand/30')}
+                className={cn('p-5 transition-shadow', !g.active && 'bg-surface/60', chartGoal?.goalId === g.goalId && 'border-ink/40')}
               >
                 <div className="flex items-center gap-5">
                   <div className={cn(!g.active && 'opacity-50 grayscale')}>
@@ -141,9 +141,9 @@ export default function GoalsPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 text-ink">
-                      <SportIcon type={g.type} className="h-5 w-5 text-brand" />
+                      <SportIcon type={g.type} className="h-5 w-5 text-ink-2" />
                       <h2 className="font-bold">{SPORT_LABELS[g.type]}</h2>
-                      {g.goalId === progress.primaryGoalId && <Pill tone="brand">Primary</Pill>}
+                      {g.goalId === progress.primaryGoalId && <Pill tone="neutral">Primary</Pill>}
                     </div>
                     <p className="mt-1 text-xl font-bold tabular-nums text-ink">
                       {formatKm(g.doneKm)} <span className="text-sm font-semibold text-muted">/ {formatTarget(g.targetKm)} km this week</span>

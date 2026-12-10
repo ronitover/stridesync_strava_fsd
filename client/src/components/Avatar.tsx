@@ -17,8 +17,9 @@ export default function Avatar({ name, color, size = 'md' }: AvatarProps) {
     .toUpperCase();
   return (
     <span
-      className={cn('inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white', sizes[size])}
-      style={{ backgroundColor: color }}
+      className={cn('inline-flex shrink-0 items-center justify-center rounded-full font-bold', sizes[size])}
+      // Muted tint of the user's colour so avatars don't compete with the brand accent.
+      style={{ backgroundColor: `color-mix(in srgb, ${color} 14%, white)`, color: `color-mix(in srgb, ${color} 55%, #242428)` }}
       aria-hidden="true"
     >
       {initials}

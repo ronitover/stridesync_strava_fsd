@@ -11,9 +11,9 @@ export default function NotFoundPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
       <Logo />
-      <p className="mt-10 text-6xl font-extrabold tabular-nums text-brand">404</p>
+      <p className="mt-10 text-6xl font-extrabold tabular-nums text-ink">404</p>
       <h1 className="mt-3 text-xl font-bold text-ink">This route doesn't exist</h1>
-      <p className="mt-1 text-sm text-muted">Looks like you took a wrong turn on the trail.</p>
+      <p className="mt-1 text-sm text-muted">Check the address, or go back to your dashboard.</p>
       <Link to="/" className={`${buttonClass('primary')} mt-6`}>
         Back to dashboard
       </Link>
